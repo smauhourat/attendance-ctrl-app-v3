@@ -4,22 +4,29 @@ import { getOpenEvents as fetchEventsDB, saveAttendance as saveAttendanceDB, sav
 // Recupera los eventos, intenta traerlos llamando a la api y si no tiene exito llama a la base local
 export const getEvents = async () => {
     try {
-        const eventsData = await fetchEventsAPI()
-        console.info('Events from API =>', eventsData);
-        await saveEventsFromMongo(eventsData)
-        return eventsData
-    } catch (apiError) {
-        console.warn('Error fetching events from API:', apiError);
-
-        try {
-            const localEvents = await fetchEventsDB();
-            console.info('Events from DB =>', localEvents);
-            return localEvents;
-        } catch (dbError) {
-            console.error('Error fetching events from DB:', dbError);
-            return [];
-        }
+        return await fetchEventsDB();
+    } catch (dbError) {
+        console.error('Error fetching events from DB:', dbError);
+        return [];
     }
+
+    // try {
+    //     const eventsData = await fetchEventsAPI()
+    //     console.info('Events from API =>', eventsData);
+    //     await saveEventsFromMongo(eventsData)
+    //     return eventsData
+    // } catch (apiError) {
+    //     console.warn('Error fetching events from API:', apiError);
+
+    //     try {
+    //         const localEvents = await fetchEventsDB();
+    //         console.info('Events from DB =>', localEvents);
+    //         return localEvents;
+    //     } catch (dbError) {
+    //         console.error('Error fetching events from DB:', dbError);
+    //         return [];
+    //     }
+    // }
 }
 
 export const markAttendance = async (attendance) => {

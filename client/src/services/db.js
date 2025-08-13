@@ -8,22 +8,18 @@ const storeNames = {
 };
 
 export const initDB = async () => {
-    return openDB(dbName, 2, {
+    return openDB(dbName, 3, {
         upgrade(db, oldVersion) {
-            if (oldVersion < 1) {
-                const eventStore = db.createObjectStore(storeNames.EVENTS, { keyPath: 'id' });
-                eventStore.createIndex('byStatus', 'status');
-            }
-            if (oldVersion < 2) {
-                const attendanceStore = db.createObjectStore(storeNames.ATTENDANCES, {
-                    keyPath: ['eventId', 'personId']
-                });
-                attendanceStore.createIndex('byEvent', 'eventId');
+            const eventStore = db.createObjectStore(storeNames.EVENTS, { keyPath: 'id' });
+            eventStore.createIndex('byStatus', 'status');
+            const attendanceStore = db.createObjectStore(storeNames.ATTENDANCES, {
+                keyPath: ['eventId', 'personId']
+            });
+            attendanceStore.createIndex('byEvent', 'eventId');
 
-                db.createObjectStore(storeNames.PENDING, {
-                    keyPath: ['eventId', 'personId']
-                });
-            }
+            db.createObjectStore(storeNames.PENDING, {
+                keyPath: ['eventId', 'personId'],
+            });
         },
     });
 };
@@ -157,4 +153,31 @@ export const getLocalEventWithAttendees = async (eventId) => {
     if (!event) return null;
 
     return event
+};
+
+export const saveEvents = async (events) => {
+    console.log('Save event in localDB')
+    const db = await initDB();
+    const tx = db.transaction(storeNames.EVENTS, 'readwrite');
+    const store = tx.objectStore(storeNames.EVENTS);
+
+    // Primero eliminamos todo el contenido
+    store.clear();
+
+    // Convertir objetos MongoDB a formato compatible con IndexedDB
+    const formattedEvents = events.map(event => ({
+        id: event._id.toString(), // Convertir ObjectId a string
+        name: event.name,
+        description: event.description,
+        date: event.date,
+        status: event.status,
+        attendees: event.attendees,//.map(attendee => attendee.toJSON()), // Convertir ObjectIds
+        createdAt: event.createdAt,
+        updatedAt: event.updatedAt
+    }));
+
+    // Guardar todos los eventos
+    await Promise.all(formattedEvents.map(event => store.put(event)));
+
+    return tx.done;
 };

@@ -28,12 +28,12 @@ export const useNetworkStatus = (interval = 10000) => {
             try {
                 // const res = await fetch(apiUrl, { method: 'HEAD' });
                 const { status } = await healthCheck();
-                console.log(`llamo a healthCheck() en useNetworkStatus.js: ${status}`);
+                //console.log(`llamo a healthCheck() en useNetworkStatus.js: ${status}`);
                 setIsApiOnline(status === 'ok');
             } catch {
                 setIsApiOnline(false);
                 //setIsOnline(false)
-                console.log('API is offline');
+                //console.log('API is offline');
             }
         };
         checkApi();

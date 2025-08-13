@@ -1,10 +1,10 @@
 import React from 'react';
 
-const SyncStatus = ({ isOnline, lastSync, isSyncing }) => {
+const SyncStatus = ({ isOnline, lastSync, isSyncing, lastSyncStatus }) => {
     return (
         <div className={`sync-status ${isSyncing ? 'syncing' : (isOnline ? 'online' : 'offline')}`}>
             {isOnline ? (
-                <span>En línea {lastSync && `(Última sincronización: ${lastSync.toLocaleTimeString()})`
+                <span>En línea {lastSync && `(Última sincronización: ${lastSync.toLocaleTimeString()}hs) - Estado: ${lastSyncStatus ? 'OK' : 'Error'}`
                 }{isSyncing && ' (Sincronizando...)'}</span>
                 
             ) : (

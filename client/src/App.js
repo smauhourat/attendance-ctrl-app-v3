@@ -3,7 +3,7 @@ import EventList from './components/EventList';
 import AttendanceList from './components/AttendanceList';
 import SyncStatus from './components/SyncStatus';
 import { getEvents } from './services/gateway';
-import { checkAndSync } from './services/sync';
+import { checkAndSync, syncAllData } from './services/sync';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import './styles/App.css';
 
@@ -11,9 +11,9 @@ function App() {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [lastSync, setLastSync] = useState(null);
+  const [lastSyncStatus, setLastSyncStatus] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-
+  
   const { isOnline, isApiOnline } = useNetworkStatus();
 
   // Función principal para actualizar eventos
@@ -30,34 +30,36 @@ function App() {
   }, []);
 
   // Función para sincronizar datos pendientes
-  const syncData = useCallback(async () => {
-    try {
-      const syncResult = await checkAndSync();
-      if (syncResult.success && syncResult.count > 0) {
-        console.log(`Sincronizados ${syncResult.count} registros`);
-      }
-      setLastSync(new Date());
-      return syncResult;
-    } catch (error) {
-      console.error('Error syncing data:', error);
-      return { success: false, count: 0 };
-    }
-  }, []);
+  // const syncData = useCallback(async () => {
+  //   try {
+  //     const syncResult = await checkAndSync();
+  //     if (syncResult.success && syncResult.count > 0) {
+  //       console.log(`Sincronizados ${syncResult.count} registros`);
+  //     }
+  //     setLastSync(new Date());
+  //     return syncResult;
+  //   } catch (error) {
+  //     console.error('Error syncing data:', error);
+  //     return { success: false, count: 0 };
+  //   }
+  // }, []);
 
   // Función completa de carga: sync + refresh
   const loadAndSync = useCallback(async () => {
     setIsSyncing(true);
     try {
-      // Primero sincronizamos datos pendientes
-      await syncData();
-      // Luego cargamos eventos actualizados
+      await syncAllData();
       await refreshEvents();
-      // Disparamos refresh para componentes hijos
-      setRefreshTrigger(prev => prev + 1);
+      setLastSync(new Date());
+      setLastSyncStatus(true);
+    } catch (error) {
+      console.error('Error during load and sync:', error);
+      setLastSyncStatus(false);
     } finally {
       setIsSyncing(false);
     }
-  }, [syncData, refreshEvents]);
+  }, [refreshEvents]);
+
 
   // Cargar datos inicial y cuando cambia el estado de red
   useEffect(() => {
@@ -77,46 +79,32 @@ function App() {
     return () => clearInterval(interval);
   }, [isOnline, isApiOnline, loadAndSync]);
 
+
+  // ************* Handlers *************
+
   const handleEventSelect = (event) => {
     setSelectedEvent(event);
-  };
-
-  const handleBackToList = () => {
-    setSelectedEvent(null);
-    refreshEvents();
-  };
-
-  const handleAttendanceChange = () => {
-    // Disparar refresh para sincronizar datos después de marcar asistencia
-    loadAndSync();
-    setRefreshTrigger(prev => prev + 1);
+    console.log('Selected event:', event);
   };
 
   return (
     <div className="app">
       <header>
         <h1>Control de Asistencia</h1>
-        <SyncStatus isOnline={isOnline && isApiOnline} lastSync={lastSync} isSyncing={isSyncing} />
-        {/* {isSyncing && (
-          <div className="syncing-notice">Sincronizando datos...</div>
-        )} */}
+        <SyncStatus isOnline={isOnline && isApiOnline} lastSync={lastSync} isSyncing={isSyncing} lastSyncStatus={lastSyncStatus} />
       </header>
 
       <main>
         {selectedEvent ? (
-          <AttendanceList
+          <AttendanceList 
             event={selectedEvent}
-            onBack={handleBackToList}
-            isOnline={isOnline}
-            isApiOnline={isApiOnline}
-            refreshTrigger={refreshTrigger}
-            onAttendanceChange={handleAttendanceChange}
+            onBack={() => setSelectedEvent(null)}
           />
         ) : (
-          <EventList
-            events={events}
-            onEventSelect={handleEventSelect}
-          />
+        <EventList
+          events={events}
+          onEventSelect={handleEventSelect}
+        />
         )}
       </main>
     </div>

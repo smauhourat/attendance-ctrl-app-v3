@@ -146,13 +146,13 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshTrigger, 
             </button>
 
             <div className="header">
-                <h1>Registro de Asistencia</h1>
+                {/* <h1>Registro de Asistencia</h1> */}
                 <h2>{event.name}</h2>
-                {(!isOnline || !isApiOnline) && (
+                {/* {(!isOnline || !isApiOnline) && (
                     <div className="offline-notice">
                         Modo offline - Los cambios se sincronizarán cuando vuelvas a estar online
                     </div>
-                )}
+                )} */}
             </div>
 
             <SearchBar
