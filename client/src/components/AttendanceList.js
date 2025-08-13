@@ -5,7 +5,7 @@ import { getEventAttendees as getEventWithAttendeesAPI } from '../services/api';
 import { getLocalEventWithAttendees } from '../services/db';
 import { markAttendance } from '../services/gateway';
 
-const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshTrigger, onAttendanceChange }) => {
+const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees, onAttendanceChange }) => {
     const [attendees, setAttendees] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isLoading, setIsLoading] = useState(true);
@@ -26,7 +26,7 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshTrigger, 
                 console.log('Loading attendees from local DB...');
                 eventData = await getLocalEventWithAttendees(event.id);
             }
-
+            console.log('Loaded event data:', eventData);
             setAttendees(eventData?.attendees || []);
         } catch (error) {
             console.error('Error loading attendees:', error);
@@ -41,7 +41,7 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshTrigger, 
         if (event?.id) {
             loadAttendees();
         }
-    }, [event.id, isOnline, isApiOnline, refreshTrigger]);
+    }, [event.id, isOnline, isApiOnline, refreshAttendees]);
 
     // Filtrar asistentes basado en el término de búsqueda
     const filteredAttendees = useMemo(() => {

@@ -9,6 +9,7 @@ import './styles/App.css';
 
 function App() {
   const [events, setEvents] = useState([]);
+  const [refreshAttendees, setRefreshAttendees] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [lastSync, setLastSync] = useState(null);
   const [lastSyncStatus, setLastSyncStatus] = useState(true);
@@ -22,6 +23,7 @@ function App() {
       setIsSyncing(true);
       const eventsData = await getEvents();
       setEvents(eventsData);
+      setRefreshAttendees(prev => prev + 1);
     } catch (error) {
       console.error('Error loading events:', error);
     } finally {
@@ -98,6 +100,7 @@ function App() {
         {selectedEvent ? (
           <AttendanceList 
             event={selectedEvent}
+            refreshAttendees={refreshAttendees}
             onBack={() => setSelectedEvent(null)}
           />
         ) : (
