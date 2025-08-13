@@ -1,34 +1,6 @@
 import { getPendingAttendances, clearPendingAttendances, saveEvents } from './db';
 import { syncAttendances, fetchEvents } from './api';
 
-// Obsolete function, kept for reference
-export const syncPendingAttendances_old = async () => {
-    try {
-        const pending = await getPendingAttendances();
-        if (pending.length > 0) {
-            const success = await syncAttendances(pending);
-            if (success) {
-                await clearPendingAttendances();
-                return { success: true, count: pending.length };
-            }
-        }
-        return { success: false, count: 0 };
-    } catch (error) {
-        console.error('Sync failed:', error);
-        return { success: false, error };
-    }
-};
-
-// Obsolete function, kept for reference
-export const checkAndSync = async () => {
-    console.log(`checkAndSync........${(new Date()).toLocaleTimeString() }`)
-    //await new Promise(resolve => setTimeout(resolve, 2000));
-    const pending = await getPendingAttendances();
-    if (pending.length > 0) {
-        return await syncPendingAttendances();
-    }
-    return { success: true, count: 0 };
-};
 
 const syncPendingAttendances = async (pendingAttendances) => {
     try {

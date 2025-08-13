@@ -17,15 +17,7 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees
         setError(null);
 
         try {
-            let eventData;
-
-            if (isOnline && isApiOnline) {
-                console.log('Loading attendees from server...');
-                eventData = await getEventWithAttendeesAPI(event.id);
-            } else {
-                console.log('Loading attendees from local DB...');
-                eventData = await getLocalEventWithAttendees(event.id);
-            }
+            const eventData = await getLocalEventWithAttendees(event.id);
             console.log('Loaded event data:', eventData);
             setAttendees(eventData?.attendees || []);
         } catch (error) {

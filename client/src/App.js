@@ -76,7 +76,8 @@ function App() {
     const interval = setInterval(() => {
       console.log('Periodic sync triggered');
       loadAndSync();
-    }, 60 * 1000); // Cada 1 minuto
+    }, 10 * 1000); // Cada 10 segundos
+    //}, 60 * 1000); // Cada 1 minuto
 
     return () => clearInterval(interval);
   }, [isOnline, isApiOnline, loadAndSync]);
