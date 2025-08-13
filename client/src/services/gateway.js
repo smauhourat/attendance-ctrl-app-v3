@@ -9,24 +9,10 @@ export const getEvents = async () => {
         console.error('Error fetching events from DB:', dbError);
         return [];
     }
+}
 
-    // try {
-    //     const eventsData = await fetchEventsAPI()
-    //     console.info('Events from API =>', eventsData);
-    //     await saveEventsFromMongo(eventsData)
-    //     return eventsData
-    // } catch (apiError) {
-    //     console.warn('Error fetching events from API:', apiError);
-
-    //     try {
-    //         const localEvents = await fetchEventsDB();
-    //         console.info('Events from DB =>', localEvents);
-    //         return localEvents;
-    //     } catch (dbError) {
-    //         console.error('Error fetching events from DB:', dbError);
-    //         return [];
-    //     }
-    // }
+export const toggleAttendance = async (attendance) => {
+    
 }
 
 export const markAttendance = async (attendance) => {
