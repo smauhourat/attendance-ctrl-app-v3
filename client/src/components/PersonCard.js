@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PersonCard = ({ person, onMarkAttendance }) => {
+const PersonCard = ({ person, onMarkAttendance, onMarkUnAttendance }) => {
     return (
         <div className={`person-card ${person.attended ? 'attended' : ''}`}>
             <div className="person-info">
@@ -16,14 +16,29 @@ const PersonCard = ({ person, onMarkAttendance }) => {
                     </p>
                 )}
             </div>
-            {!person.attended && (
+            {!person.attended ? (
                 <button
                     onClick={() => onMarkAttendance(person.id)}
                     className="attendance-button"
                 >
                     Registrar Asistencia
                 </button>
-            )}
+            ): (
+                    <button
+                        // onClick={() => onMarkUnAttendance(person.id)}
+                        className="unattendance-button"
+                    >
+                        Desmarcar Asistencia
+                    </button>                
+            )}            
+            {/* {!person.attended && (
+                <button
+                    onClick={() => onMarkAttendance(person.id)}
+                    className="attendance-button"
+                >
+                    Registrar Asistencia
+                </button>
+            )} */}
         </div>
     );
 };

@@ -59,6 +59,7 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees
         const attendanceRecord = {
             eventId: event.id,
             personId,
+            type: 'ADD_ATTENDANCE',
             timestamp: new Date().toISOString()
         };
 
@@ -103,6 +104,57 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees
             setError('Error al marcar asistencia. Por favor, intenta nuevamente.');
         }
     };
+
+
+    const handleMarkUnAttendance = async (personId) => {
+        const attendanceRecord = {
+            eventId: event.id,
+            personId,
+            type: 'DELETE_ATTENDANCE',
+            timestamp: new Date().toISOString()
+        };
+
+        try {
+            // Actualizar UI inmediatamente (optimistic update)
+            setAttendees(prevAttendees =>
+                prevAttendees.map(person =>
+                    person.id === personId
+                        ? {
+                            ...person,
+                            attended: false,
+                            attendanceTime: null
+                        }
+                        : person
+                )
+            );
+
+            // Intentar desmarcar asistencia (maneja online/offline internamente)
+            await markAttendance(attendanceRecord);
+
+            // Notificar al componente padre que hubo un cambio en asistencia
+            if (onAttendanceChange) {
+                onAttendanceChange();
+            }
+
+        } catch (error) {
+            console.error('Error unmarking attendance:', error);
+
+            // Revertir cambio optimista en caso de error
+            // setAttendees(prevAttendees =>
+            //     prevAttendees.map(person =>
+            //         person.id === personId
+            //             ? {
+            //                 ...person,
+            //                 attended: true,
+            //                 attendanceTime: new Date().toISOString()
+            //             }
+            //             : person
+            //     )
+            // );
+
+            // setError('Error al desmarcar asistencia. Por favor, intenta nuevamente.');
+        }
+    }
 
     if (isLoading) {
         return (
@@ -168,6 +220,7 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees
                             key={person._id || person.id}
                             person={person}
                             onMarkAttendance={handleMarkAttendance}
+                            onMarkUnAttendance={handleMarkUnAttendance}
                         />
                     ))
                 ) : (

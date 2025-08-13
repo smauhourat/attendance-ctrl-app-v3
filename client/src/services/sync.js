@@ -19,6 +19,7 @@ export const syncAllData = async () => {
 
     // First sync pending attendances
     const pendingAttendances = await getPendingAttendances();
+    //console.log(`Found ${pendingAttendances.length} pending attendances to sync`);
     if (pendingAttendances.length > 0) {
         await syncPendingAttendances(pendingAttendances);
     }

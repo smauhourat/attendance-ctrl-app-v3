@@ -53,43 +53,78 @@ exports.syncAttendances = async (req, res) => {
         return res.status(400).json({ message: 'Se esperaba un array de asistencias' });
     }
 
+    console.log('Syncing attendances:', pendingAttendances);
+
     try {
         const results = [];
 
         for (const att of pendingAttendances) {
             try {
-                // Verificar que no exista ya esta asistencia
-                const exists = await Attendance.findOne({
-                    event: att.eventId,
-                    person: att.personId
-                });
+                if (att.type === "ADD_ATTENDANCE") {
+                    // Verificar si ya existe la asistencia
+                    const exists = await Attendance.findOne({
+                        event: att.eventId,
+                        person: att.personId
+                    });
 
-                if (exists) {
+                    if (exists) {
+                        results.push({
+                            eventId: att.eventId,
+                            personId: att.personId,
+                            status: 'skipped',
+                            message: 'Asistencia ya registrada'
+                        });
+                        continue;
+                    }
+
+                    // Registrar la nueva asistencia
+                    const newAttendance = new Attendance({
+                        event: att.eventId,
+                        person: att.personId,
+                        timestamp: att.timestamp,
+                        synced: true
+                    });
+
+                    await newAttendance.save();
+
                     results.push({
                         eventId: att.eventId,
                         personId: att.personId,
-                        status: 'skipped',
-                        message: 'Asistencia ya registrada'
+                        status: 'success',
+                        message: 'Asistencia añadida'
                     });
-                    continue;
+
+                } else if (att.type === "DELETE_ATTENDANCE") {
+                    // Intentar eliminar la asistencia
+                    const deleted = await Attendance.findOneAndDelete({
+                        event: att.eventId,
+                        person: att.personId
+                    });
+
+                    if (deleted) {
+                        results.push({
+                            eventId: att.eventId,
+                            personId: att.personId,
+                            status: 'success',
+                            message: 'Asistencia eliminada'
+                        });
+                    } else {
+                        results.push({
+                            eventId: att.eventId,
+                            personId: att.personId,
+                            status: 'skipped',
+                            message: 'Asistencia no encontrada para eliminar'
+                        });
+                    }
+                } else {
+                    // Tipo no soportado
+                    results.push({
+                        eventId: att.eventId,
+                        personId: att.personId,
+                        status: 'error',
+                        message: `Tipo de acción no soportada: ${att.type}`
+                    });
                 }
-
-                // Registrar la nueva asistencia
-                const newAttendance = new Attendance({
-                    event: att.eventId,
-                    person: att.personId,
-                    timestamp: att.timestamp,
-                    synced: true
-                });
-
-                await newAttendance.save();
-
-                results.push({
-                    eventId: att.eventId,
-                    personId: att.personId,
-                    status: 'success',
-                    message: 'Asistencia sincronizada'
-                });
             } catch (err) {
                 results.push({
                     eventId: att.eventId,
@@ -100,12 +135,13 @@ exports.syncAttendances = async (req, res) => {
             }
         }
 
-        res.json({
+        return res.json({
             message: 'Proceso de sincronización completado',
             results
         });
+
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return res.status(500).json({ message: err.message });
     }
 };
 

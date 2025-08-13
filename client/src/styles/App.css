@@ -207,6 +207,20 @@ header h1 {
   background-color: #2980b9;
 }
 
+.unattendance-button {
+  background-color: #d64646;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.unattendance-button:hover {
+  background-color: #da3030;
+}
+
 .no-results {
   text-align: center;
   color: #7f8c8d;
