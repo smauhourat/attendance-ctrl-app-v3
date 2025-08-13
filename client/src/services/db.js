@@ -8,14 +8,14 @@ const storeNames = {
 };
 
 export const initDB = async () => {
-    return openDB(dbName, 3, {
+    return openDB(dbName, 4, {
         upgrade(db, oldVersion) {
             const eventStore = db.createObjectStore(storeNames.EVENTS, { keyPath: 'id' });
             eventStore.createIndex('byStatus', 'status');
-            const attendanceStore = db.createObjectStore(storeNames.ATTENDANCES, {
-                keyPath: ['eventId', 'personId']
-            });
-            attendanceStore.createIndex('byEvent', 'eventId');
+            // const attendanceStore = db.createObjectStore(storeNames.ATTENDANCES, {
+            //     keyPath: ['eventId', 'personId']
+            // });
+            // attendanceStore.createIndex('byEvent', 'eventId');
 
             db.createObjectStore(storeNames.PENDING, {
                 keyPath: ['eventId', 'personId'],
@@ -69,12 +69,16 @@ export const getOpenEvents = async () => {
 // Attendance operations
 export const saveAttendance = async (attendance) => {
     const db = await initDB();
+    // const tx = db.transaction(
+    //     [storeNames.ATTENDANCES, storeNames.PENDING],
+    //     'readwrite'
+    // );
     const tx = db.transaction(
-        [storeNames.ATTENDANCES, storeNames.PENDING],
+        storeNames.PENDING,
         'readwrite'
     );
 
-    await tx.objectStore(storeNames.ATTENDANCES).put(attendance);
+    //await tx.objectStore(storeNames.ATTENDANCES).put(attendance);
     await tx.objectStore(storeNames.PENDING).put(attendance);
 
     return tx.done;
@@ -127,14 +131,14 @@ export const updateEventAttendeeStatus = async (eventId, personId, attended, tim
     }
 };
 
-export const getEventAttendances = async (eventId) => {
-    const db = await initDB();
-    return db.getAllFromIndex(
-        storeNames.ATTENDANCES,
-        'byEvent',
-        IDBKeyRange.only(eventId)
-    );
-};
+// export const getEventAttendances = async (eventId) => {
+//     const db = await initDB();
+//     return db.getAllFromIndex(
+//         storeNames.ATTENDANCES,
+//         'byEvent',
+//         IDBKeyRange.only(eventId)
+//     );
+// };
 
 export const getPendingAttendances = async () => {
     const db = await initDB();
