@@ -69,16 +69,11 @@ export const getOpenEvents = async () => {
 // Attendance operations
 export const saveAttendance = async (attendance) => {
     const db = await initDB();
-    // const tx = db.transaction(
-    //     [storeNames.ATTENDANCES, storeNames.PENDING],
-    //     'readwrite'
-    // );
     const tx = db.transaction(
         storeNames.PENDING,
         'readwrite'
     );
 
-    //await tx.objectStore(storeNames.ATTENDANCES).put(attendance);
     await tx.objectStore(storeNames.PENDING).put(attendance);
 
     return tx.done;
@@ -98,7 +93,8 @@ export const updateEventAttendeeStatus = async (eventId, personId, attended, tim
             console.warn(`Event ${eventId} not found in local DB`);
             return;
         }
-
+        console.log('entro en updateEventAttendeeStatus()');
+        
         // Actualizar el asistente específico
         const updatedAttendees = event.attendees.map(attendee => {
             // Comparar tanto con _id como con id para mayor compatibilidad
@@ -114,6 +110,8 @@ export const updateEventAttendeeStatus = async (eventId, personId, attended, tim
             }
             return attendee;
         });
+
+        console.log('Updated attendees:', updatedAttendees);
 
         // Guardar el evento actualizado
         const updatedEvent = {

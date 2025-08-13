@@ -3,7 +3,7 @@ import PersonCard from './PersonCard';
 import SearchBar from './SearchBar';
 import { getEventAttendees as getEventWithAttendeesAPI } from '../services/api';
 import { getLocalEventWithAttendees } from '../services/db';
-import { markAttendance } from '../services/gateway';
+import { markAttendance, markUnAttendance } from '../services/gateway';
 
 const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees, onAttendanceChange }) => {
     const [attendees, setAttendees] = useState([]);
@@ -129,7 +129,8 @@ const AttendanceList = ({ event, onBack, isOnline, isApiOnline, refreshAttendees
             );
 
             // Intentar desmarcar asistencia (maneja online/offline internamente)
-            await markAttendance(attendanceRecord);
+            console.log('Desmarcando asistencia:', attendanceRecord);
+            await markUnAttendance(attendanceRecord);
 
             // Notificar al componente padre que hubo un cambio en asistencia
             if (onAttendanceChange) {

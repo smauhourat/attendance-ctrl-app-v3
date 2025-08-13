@@ -25,7 +25,7 @@ const PersonCard = ({ person, onMarkAttendance, onMarkUnAttendance }) => {
                 </button>
             ): (
                     <button
-                        // onClick={() => onMarkUnAttendance(person.id)}
+                        onClick={() => onMarkUnAttendance(person.id)}
                         className="unattendance-button"
                     >
                         Desmarcar Asistencia

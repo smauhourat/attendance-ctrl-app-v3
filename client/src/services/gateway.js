@@ -20,9 +20,21 @@ export const markAttendance = async (attendance) => {
         await saveAttendanceDB(attendance);
         await updateEventAttendeeStatus(attendance.eventId, attendance.personId, true, attendance.timestamp);
 
-       } catch (error) {
-            console.error('Error marking attendance to DB:', error);
-            throw error;
+    } catch (error) {
+        console.error('Error marking attendance to DB:', error);
+        throw error;
+    }
+}
+
+export const markUnAttendance = async (attendance) => {
+    try {
+        console.log('Marking unattendance:', attendance);
+        await saveAttendanceDB(attendance);
+        await updateEventAttendeeStatus(attendance.eventId, attendance.personId, false, attendance.timestamp);
+
+    } catch (error) {
+        console.error('Error unmarking attendance to DB:', error);
+        throw error;
     }
 }
 
