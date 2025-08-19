@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PersonCard = ({ person, onMarkAttendance, onMarkUnAttendance }) => {
+const PersonCard = React.memo(({ person, onMarkAttendance, onMarkUnAttendance }) => {
     return (
         <div className={`person-card ${person.attended ? 'attended' : ''}`}>
             <div className="person-info">
@@ -41,6 +41,6 @@ const PersonCard = ({ person, onMarkAttendance, onMarkUnAttendance }) => {
             )} */}
         </div>
     );
-};
+});
 
 export default PersonCard;

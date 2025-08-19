@@ -6,6 +6,7 @@ import { getEvents } from './services/gateway';
 import { checkAndSync, syncAllData } from './services/sync';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import './styles/App.css';
+import { produce } from 'immer';
 
 function App() {
   const [events, setEvents] = useState([]);
@@ -17,12 +18,70 @@ function App() {
   
   const { isOnline, isApiOnline } = useNetworkStatus();
 
+
+  const actualizarEventos = (nuevosEventos) => {
+    setEvents((prevEventos) => {
+      // Paso 1: Mapa de eventos existentes para acceso rápido por ID
+      const eventosPreviosMap = new Map(prevEventos.map(evento => [evento._id, evento]));
+
+      // Paso 2: Procesar nuevos eventos
+      const eventosActualizados = nuevosEventos.map(nuevoEvento => {
+        const eventoExistente = eventosPreviosMap.get(nuevoEvento._id);
+
+        if (eventoExistente) {
+          // Merge inteligente: Conservar attendees existentes pero actualizar otras propiedades
+          return {
+            ...eventoExistente,       // Mantener attendees y propiedades no modificadas
+            ...nuevoEvento,           // Sobrescribir propiedades actualizadas
+            attendees: eventoExistente.attendees.map(attendee => {
+              // Preservar cambios locales en `attended` si existen
+              const nuevoAttendee = nuevoEvento.attendees.find(a => a._id === attendee._id);
+              return nuevoAttendee ? { ...attendee, ...nuevoAttendee } : attendee;
+            })
+          };
+        }
+        // Evento nuevo: agregarlo tal cual
+        return nuevoEvento;
+      });
+
+      return eventosActualizados;
+    });
+  };
+
+  // const actualizarEventos = (nuevosEventos) => {
+  //   setEvents(produce((draft) => {
+  //     nuevosEventos.forEach(nuevoEvento => {
+  //       const index = draft.findIndex(e => e._id === nuevoEvento._id);
+
+  //       if (index >= 0) {
+  //         // Actualizar propiedades del evento excepto attendees
+  //         draft[index] = {
+  //           ...draft[index],
+  //           ...nuevoEvento,
+  //           attendees: draft[index].attendees.map(attendee => {
+  //             const nuevoAttendee = nuevoEvento.attendees.find(a => a._id === attendee._id);
+  //             return nuevoAttendee ? { ...attendee, ...nuevoAttendee } : attendee;
+  //           })
+  //         };
+  //       } else {
+  //         // Agregar evento nuevo
+  //         draft.push(nuevoEvento);
+  //       }
+  //     });
+
+  //     // Opcional: Eliminar eventos que ya no están en la respuesta (si es necesario)
+  //     const nuevosIds = nuevosEventos.map(e => e._id);
+  //     return draft.filter(evento => nuevosIds.includes(evento._id));
+  //   }));
+  // };
+
   // Función principal para actualizar eventos
   const refreshEvents = useCallback(async () => {
     try {
       setIsSyncing(true);
       const eventsData = await getEvents();
-      setEvents(eventsData);
+      //setEvents(eventsData);
+      actualizarEventos(eventsData)
       setRefreshAttendees(prev => prev + 1);
     } catch (error) {
       console.error('Error loading events:', error);
